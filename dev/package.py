@@ -14,6 +14,9 @@ name, version = package["name"], package["version"]
 tag = f"v{version}"
 if os.getenv("GITHUB_REF_TYPE") == "tag" and tag != os.environ["GITHUB_REF_NAME"]:
     raise ValueError("Tag and package versions differ")
+component = Path(config["wasm"]["module"]).read_bytes()
+if any(prefix in component for prefix in (b"/Users/", b"/home/")):
+    raise ValueError("Component contains a local build path")
 dist = Path("dist")
 dist.mkdir(exist_ok=True)
 path = dist / f"{name}-{version}.zip"
