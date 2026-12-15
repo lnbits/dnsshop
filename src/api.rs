@@ -58,7 +58,11 @@ pub fn buy(input: Value) -> Result {
     let d: Domain = host::get("domains", id)?;
     let order = Order::reserve(host::id("dns"), host::now(), &d, parse(input)?)?;
     let fqdn = order.fqdn();
-    if host::exists_in("claims", &fqdn, None) || cloudflare::lookup(&d, &order)? != Lookup::Free {
+    if host::exists_in("claims", &fqdn, None) {
+        return Err("Subdomain already taken.");
+    }
+    cloudflare::verify(&d)?;
+    if cloudflare::lookup(&d, &order)? != Lookup::Free {
         return Err("Subdomain already taken.");
     }
     host::transaction(|tx| {
@@ -274,7 +278,11 @@ fn advance(id: &str) -> Result<()> {
             order.active = false;
         }
     }
-    let send = !order.webhook.is_empty();
+    // Do not forward historical customer details to a new or revoked endpoint.
+    let send = !order.webhook.is_empty() && zone.webhook == order.webhook;
+    if !send && !order.webhook.is_empty() {
+        order.delivery = "revoked".into();
+    }
     if send {
         order.delivery = "unconfirmed".into();
     }

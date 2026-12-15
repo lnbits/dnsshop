@@ -199,3 +199,52 @@ fn recovery_requires_marker_exact_target_and_complete_lookup() {
         Lookup::Conflict
     );
 }
+
+#[test]
+fn cloudflare_records_are_scoped_and_structured() {
+    use crate::model::content;
+    let mut row = order();
+    row.record_type = "TXT".into();
+    row.ip = content("TXT", "hello").unwrap();
+    assert_eq!(cloudflare::payload(&row).unwrap()["content"], "\"hello\"");
+    row.record_type = "SPF".into();
+    row.ip = content("SPF", "v=spf1 -all").unwrap();
+    assert_eq!(cloudflare::payload(&row).unwrap()["type"], "TXT");
+    assert!(content("SPF", "invalid").is_err());
+    let mut p = purchase();
+    p["record_type"] = json!("CNAME");
+    p["ip"] = json!("TEA.shop.example.");
+    assert!(reserve(p).is_err());
+    for (kind, input) in [
+        ("AAAA", "2001:db8::1"),
+        ("CNAME", "alias.example.org"),
+        ("NS", "ns.example.org"),
+        ("MX", "mail.example.org"),
+        (
+            "SRV",
+            r#"{"port":443,"priority":0,"target":"service.example.org","weight":10}"#,
+        ),
+        ("HTTPS", r#"{"priority":1,"target":".","value":"alpn=h2"}"#),
+        ("URI", r#"{"weight":1,"target":"https://example.org"}"#),
+    ] {
+        row.record_type = kind.into();
+        row.ip = content(kind, input).unwrap();
+        let mut record = cloudflare::payload(&row).unwrap();
+        record["id"] = json!("a".repeat(32));
+        assert_eq!(
+            cloudflare::classify(
+                &row,
+                &json!({"result":[record],"result_info":{"total_count":1}})
+            )
+            .unwrap(),
+            Lookup::Owned("a".repeat(32))
+        );
+    }
+    for bad in [
+        r#"{"name":"unrelated.example"}"#,
+        r#"{"port":65536,"priority":0,"target":"example.com","weight":0}"#,
+        r#"{"port":80,"priority":0,"target":"../x","weight":0}"#,
+    ] {
+        assert!(content("SRV", bad).is_err());
+    }
+}

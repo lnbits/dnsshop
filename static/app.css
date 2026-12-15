@@ -12,7 +12,7 @@ canvas {
   height: auto !important;
 }
 .body--light #dnsshop .q-card {
-  background-color: rgba(255, 255, 255, 0.88) !important;
+  background-color: rgba(255, 255, 255, 0.96) !important;
 }
 @media (max-width: 599px) {
   #dnsshop {
@@ -20,4 +20,16 @@ canvas {
   }
 }
 
-.domain-heading { overflow-wrap: anywhere; }
+.domain-heading {
+  overflow-wrap: anywhere;
+}
+
+/* The desktop navigation occupies 230 pixels outside the frame. */
+@media (min-width: 1210px) and (max-width: 1439px) {
+  #dnsshop .col-md-8.col-lg-7 {
+    width: 58.333333%;
+  }
+  #dnsshop .col-md-4.col-lg-5 {
+    width: 41.666667%;
+  }
+}

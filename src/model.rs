@@ -203,6 +203,9 @@ impl Order {
             return Err("Record type not allowed.");
         }
         let ip = content(&record_type, &ip)?;
+        if record_type == "CNAME" && ip == format!("{subdomain}.{}", zone.domain) {
+            return Err("A CNAME cannot point to itself.");
+        }
         Ok(Self {
             id,
             domain,
@@ -335,13 +338,59 @@ pub fn content(kind: &str, s: &str) -> Result<String> {
             let v = s.trim_end_matches('.').to_ascii_lowercase();
             if hostname(&v) { Ok(v) } else { Err(bad) }
         }
-        "TXT" | "SPF" => Ok(s.to_owned()),
+        "TXT" | "SPF" => {
+            let text = if s.starts_with('"') {
+                serde_json::from_str::<String>(s).map_err(|_| bad)?
+            } else {
+                s.to_owned()
+            };
+            if text.is_empty()
+                || text.chars().any(char::is_control)
+                || (kind == "SPF" && !text.starts_with("v=spf1 "))
+            {
+                return Err(bad);
+            }
+            Ok(text)
+        }
         _ => {
             let v: Value =
                 serde_json::from_str(s).map_err(|_| "Supply a Cloudflare data object as JSON.")?;
-            if !v.as_object().is_some_and(|fields| {
-                !fields.is_empty() && fields.values().all(|v| v.is_number() || v.is_string())
-            }) {
+            let fields = v.as_object().ok_or(bad)?;
+            // Never forward buyer-supplied zone, record name or provider options.
+            let (words, numbers) = match kind {
+                "CERT" => ("certificate", "algorithm key_tag type"),
+                "DNSKEY" => ("public_key", "algorithm flags protocol"),
+                "DS" => ("digest", "algorithm digest_type key_tag"),
+                "HTTPS" | "SVCB" => ("target value", "priority"),
+                "LOC" => (
+                    "lat_direction long_direction",
+                    "altitude lat_degrees lat_minutes lat_seconds long_degrees long_minutes long_seconds precision_horz precision_vert size",
+                ),
+                "NAPTR" => ("flags regex replacement service", "order preference"),
+                "SMIMEA" | "TLSA" => ("certificate", "matching_type selector usage"),
+                "SRV" => ("target", "port priority weight"),
+                "SSHFP" => ("fingerprint", "algorithm type"),
+                "URI" => ("target", "weight"),
+                _ => return Err(bad),
+            };
+            if fields.len() != words.split_whitespace().count() + numbers.split_whitespace().count()
+                || !words.split_whitespace().all(|key| {
+                    v[key]
+                        .as_str()
+                        .is_some_and(|word| !word.chars().any(char::is_control))
+                })
+                || !numbers.split_whitespace().all(|key| {
+                    if kind == "LOC" {
+                        v[key].is_number()
+                    } else {
+                        v[key].as_u64().is_some_and(|n| n <= 65535)
+                    }
+                })
+                || (kind == "SRV"
+                    && !v["target"]
+                        .as_str()
+                        .is_some_and(|t| hostname(t.trim_end_matches('.'))))
+            {
                 return Err(bad);
             }
             Ok(v.to_string())

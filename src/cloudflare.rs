@@ -44,7 +44,7 @@ pub fn classify(order: &Order, result: &Value) -> Result<Lookup> {
     if rows.len() == 1 {
         let record = &rows[0];
         if record["name"] == order.fqdn()
-            && record["type"] == order.record_type
+            && record["type"] == record_type(order)
             && record["comment"] == marker(order)
             && let Some(id) = record["id"].as_str().filter(|v| hex(v, 32))
             && record["proxied"] != true
@@ -65,15 +65,21 @@ pub fn create(zone: &Domain, order: &Order) -> Result<()> {
 }
 
 pub fn payload(order: &Order) -> Result {
-    let mut value = json!({"name":order.fqdn(),"type":order.record_type,"comment":marker(order),"ttl":1,"proxied":false});
+    let mut value = json!({"name":order.fqdn(),"type":record_type(order),"comment":marker(order),"ttl":1,"proxied":false});
     match order.record_type.as_str() {
-        "A" | "AAAA" | "CNAME" | "TXT" | "MX" | "NS" | "SPF" => {
+        "TXT" | "SPF" => {
+            value["content"] = json!(json!(order.ip).to_string());
+        }
+        "A" | "AAAA" | "CNAME" | "MX" | "NS" => {
             value["content"] = json!(order.ip);
             if order.record_type == "MX" {
                 value["priority"] = json!(10)
             }
         }
         _ => value["data"] = serde_json::from_str(&order.ip).map_err(|_| "Invalid DNS data.")?,
+    }
+    if order.record_type == "URI" {
+        value["priority"] = json!(10);
     }
     Ok(value)
 }
@@ -96,25 +102,28 @@ pub fn notify(order: &Order) -> Result<bool> {
     Ok((200..300).contains(&r.status_code))
 }
 
+fn record_type(order: &Order) -> &str {
+    if order.record_type == "SPF" {
+        "TXT"
+    } else {
+        &order.record_type
+    }
+}
+
 fn marker(order: &Order) -> String {
     format!("dnsshop:{}", order.id)
 }
 fn matches_data(order: &Order, record: &Value) -> Result<bool> {
     let expected = payload(order)?;
+    if expected.get("priority").is_some() && record["priority"] != expected["priority"] {
+        return Ok(false);
+    }
     if let Some(data) = expected.get("data") {
         return Ok(record["data"] == *data);
     }
     let Some(value) = record["content"].as_str() else {
         return Ok(false);
     };
-    if order.record_type == "MX" && record["priority"] != 10 {
-        return Ok(false);
-    }
-    if order.record_type == "TXT"
-        && serde_json::from_str::<String>(value).ok().as_deref() == Some(&order.ip)
-    {
-        return Ok(true);
-    }
     Ok(content(&order.record_type, value).ok().as_deref() == Some(&order.ip))
 }
 fn request(zone: &Domain, path: &str, body: Option<Value>) -> Result {

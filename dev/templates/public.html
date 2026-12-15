@@ -20,6 +20,7 @@
             v-model="form.record_type"
             :options="shop.allowed_record_types.split(', ')"
             label="Record type"
+            :hint="form.record_type === 'SPF' ? 'SPF is published as TXT.' : undefined"
           ></q-select>
           <q-input
             filled
@@ -34,27 +35,31 @@
             dense
             v-model.trim="form.ip"
             type="text"
-            :label="['A','AAAA',''].includes(form.record_type) ? 'Ip of your server' : 'DNS record content'"
+            :label="['A','AAAA',''].includes(form.record_type) ? 'Ip of your server' : ['CNAME','MX','NS','TXT','SPF'].includes(form.record_type) ? 'DNS record content' : 'Cloudflare data (JSON)'"
           >
           </q-input>
           <q-input
             filled
             dense
-            v-model.number="form.duration" min="1" step="1"
+            v-model.number="form.duration"
+            min="1"
+            step="1"
             type="number"
             label="Number of days"
           >
           </q-input>
           <p>
             Cost per day: {{ shop.cost }} sats<br />
-             Total cost: {{amountSats}} sats
+            Total cost: {{amountSats}} sats
           </p>
           <div class="row q-mt-lg">
             <q-btn
               unelevated
               color="primary"
               :disable="form.subdomain == '' || form.ip == '' || !form.record_type || form.duration < 1"
-              type="button" :loading="saving" @click="submitInvoice"
+              type="button"
+              :loading="saving"
+              @click="submitInvoice"
               >Submit</q-btn
             >
             <q-btn @click="resetForm" flat color="grey" class="q-ml-auto"
@@ -74,11 +79,15 @@
     </q-card>
     <q-card v-else class="q-pa-lg q-pt-xl lnbits__dialog-card">
       <div class="text-center q-mb-lg">
-        <a class="text-secondary" :href="'lightning:' + receive.payment_request">
+        <a
+          class="text-secondary"
+          :href="'lightning:' + receive.payment_request"
+        >
           <q-responsive :ratio="1" class="q-mx-xl">
             <qrcode-vue
               :value="'lightning:' + receive.payment_request.toUpperCase()"
-              :size="340" :margin="4"
+              :size="340"
+              :margin="4"
               class="rounded-borders"
             ></qrcode-vue>
           </q-responsive>
