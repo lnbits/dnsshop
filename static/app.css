@@ -1,0 +1,23 @@
+body {
+  background: transparent !important;
+}
+#dnsshop {
+  padding: 24px;
+}
+.lnbits__dialog-card {
+  overflow-wrap: anywhere;
+}
+canvas {
+  max-width: 100%;
+  height: auto !important;
+}
+.body--light #dnsshop .q-card {
+  background-color: rgba(255, 255, 255, 0.88) !important;
+}
+@media (max-width: 599px) {
+  #dnsshop {
+    padding: 24px 16px;
+  }
+}
+
+.domain-heading { overflow-wrap: anywhere; }
