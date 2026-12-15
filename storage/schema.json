@@ -1,0 +1,169 @@
+{
+  "version": 1,
+  "tables": {
+    "domains": {
+      "fields": [
+        {
+          "name": "id",
+          "type": "string"
+        },
+        {
+          "name": "wallet",
+          "type": "string"
+        },
+        {
+          "name": "domain",
+          "type": "string"
+        },
+        {
+          "name": "cf_token",
+          "type": "string"
+        },
+        {
+          "name": "cf_zone_id",
+          "type": "string"
+        },
+        {
+          "name": "webhook",
+          "type": "string"
+        },
+        {
+          "name": "description",
+          "type": "string"
+        },
+        {
+          "name": "cost",
+          "type": "integer"
+        },
+        {
+          "name": "allowed_record_types",
+          "type": "string"
+        },
+        {
+          "name": "amountmade",
+          "type": "integer"
+        },
+        {
+          "name": "time",
+          "type": "integer"
+        }
+      ]
+    },
+    "zones": {
+      "fields": [
+        {
+          "name": "id",
+          "type": "string"
+        },
+        {
+          "name": "domain",
+          "type": "string"
+        }
+      ]
+    },
+    "orders": {
+      "fields": [
+        {
+          "name": "id",
+          "type": "string"
+        },
+        {
+          "name": "domain",
+          "type": "string"
+        },
+        {
+          "name": "domain_name",
+          "type": "string"
+        },
+        {
+          "name": "wallet",
+          "type": "string"
+        },
+        {
+          "name": "subdomain",
+          "type": "string"
+        },
+        {
+          "name": "ip",
+          "type": "string"
+        },
+        {
+          "name": "record_type",
+          "type": "string"
+        },
+        {
+          "name": "email",
+          "type": "string"
+        },
+        {
+          "name": "sats",
+          "type": "integer"
+        },
+        {
+          "name": "duration",
+          "type": "integer"
+        },
+        {
+          "name": "time",
+          "type": "integer"
+        },
+        {
+          "name": "payment_hash",
+          "type": "string"
+        },
+        {
+          "name": "state",
+          "type": "string"
+        },
+        {
+          "name": "paid",
+          "type": "boolean"
+        },
+        {
+          "name": "webhook",
+          "type": "string"
+        },
+        {
+          "name": "delivery",
+          "type": "string"
+        },
+        {
+          "name": "record_id",
+          "type": "string"
+        },
+        {
+          "name": "active",
+          "type": "boolean"
+        },
+        {
+          "name": "checked",
+          "type": "integer"
+        }
+      ]
+    },
+    "claims": {
+      "fields": [
+        {
+          "name": "id",
+          "type": "string"
+        },
+        {
+          "name": "order_id",
+          "type": "string"
+        }
+      ]
+    },
+    "receipts": {
+      "fields": [
+        {
+          "name": "id",
+          "type": "string"
+        },
+        {
+          "name": "order_id",
+          "type": "string"
+        }
+      ]
+    }
+  }
+}

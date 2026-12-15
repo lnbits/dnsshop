@@ -1,0 +1,277 @@
+{
+  "id": "dnsshop",
+  "name": "DNS Shop",
+  "short_description": "Sell subdomains for sats and provision paid records on Cloudflare.",
+  "tile": "/ext-assets/dnsshop/assets/icon.png",
+  "version": "0.1.0",
+  "min_lnbits_version": "1.7.1",
+  "extension_type": "wasm",
+  "contributors": [
+    {
+      "name": "grmkris",
+      "uri": "https://github.com/grmkris",
+      "role": "Contributor"
+    }
+  ],
+  "license": "MIT",
+  "wasm": {
+    "module": "wasm/dnsshop.wasm",
+    "wit": "wasm/dnsshop.wit",
+    "world": "dnsshop",
+    "exports": [
+      {
+        "name": "list-wallets",
+        "visibility": "authenticated",
+        "sync": true
+      },
+      {
+        "name": "domains",
+        "visibility": "authenticated",
+        "sync": true
+      },
+      {
+        "name": "create-domain",
+        "visibility": "authenticated",
+        "sync": true
+      },
+      {
+        "name": "update-domain",
+        "visibility": "authenticated",
+        "sync": true
+      },
+      {
+        "name": "delete-domain",
+        "visibility": "authenticated",
+        "sync": true
+      },
+      {
+        "name": "display",
+        "visibility": "public",
+        "sync": true
+      },
+      {
+        "name": "subdomains",
+        "visibility": "authenticated",
+        "sync": true
+      },
+      {
+        "name": "buy",
+        "visibility": "public",
+        "sync": true
+      },
+      {
+        "name": "check",
+        "visibility": "public",
+        "sync": true
+      },
+      {
+        "name": "delete-subdomain",
+        "visibility": "authenticated",
+        "sync": true
+      },
+      {
+        "name": "reconcile",
+        "visibility": "authenticated",
+        "sync": true
+      },
+      {
+        "name": "record-payment",
+        "visibility": "event",
+        "sync": true
+      },
+      {
+        "name": "recover",
+        "visibility": "event",
+        "sync": true
+      }
+    ]
+  },
+  "events": {
+    "onInvoicePaid": "record-payment"
+  },
+  "ui_routes": [
+    {
+      "path": "/dnsshop",
+      "auth": "user",
+      "entrypoint": "ui/index.html"
+    },
+    {
+      "path": "/dnsshop/{domain_id}",
+      "auth": "public",
+      "entrypoint": "ui/index.html",
+      "path_params": {
+        "domain_id": "domain_id"
+      }
+    }
+  ],
+  "api_routes": [
+    {
+      "method": "GET",
+      "path": "/wallets",
+      "export": "list-wallets",
+      "auth": "user",
+      "response_mode": "http"
+    },
+    {
+      "method": "GET",
+      "path": "/domains",
+      "export": "domains",
+      "auth": "user",
+      "response_mode": "http"
+    },
+    {
+      "method": "POST",
+      "path": "/domains",
+      "export": "create-domain",
+      "auth": "user",
+      "response_mode": "http"
+    },
+    {
+      "method": "PUT",
+      "path": "/domains/{domain_id}",
+      "export": "update-domain",
+      "auth": "user",
+      "response_mode": "http",
+      "path_params": {
+        "domain_id": "domain_id"
+      }
+    },
+    {
+      "method": "DELETE",
+      "path": "/domains/{domain_id}",
+      "export": "delete-domain",
+      "auth": "user",
+      "response_mode": "http",
+      "path_params": {
+        "domain_id": "domain_id"
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/domains/{domain_id}",
+      "export": "display",
+      "auth": "public",
+      "response_mode": "http",
+      "path_params": {
+        "domain_id": "domain_id"
+      },
+      "ownerContext": {
+        "table": "domains",
+        "idParam": "domain_id"
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/subdomains",
+      "export": "subdomains",
+      "auth": "user",
+      "response_mode": "http"
+    },
+    {
+      "method": "POST",
+      "path": "/subdomains/{domain_id}",
+      "export": "buy",
+      "auth": "public",
+      "response_mode": "http",
+      "path_params": {
+        "domain_id": "domain_id"
+      },
+      "ownerContext": {
+        "table": "domains",
+        "idParam": "domain_id"
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/subdomains/{payment_hash}",
+      "export": "check",
+      "auth": "public",
+      "response_mode": "http",
+      "path_params": {
+        "payment_hash": "payment_hash"
+      },
+      "ownerContext": {
+        "table": "receipts",
+        "idParam": "payment_hash"
+      }
+    },
+    {
+      "method": "DELETE",
+      "path": "/subdomains/{subdomain_id}",
+      "export": "delete-subdomain",
+      "auth": "user",
+      "response_mode": "http",
+      "path_params": {
+        "subdomain_id": "subdomain_id"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/subdomains/{subdomain_id}/reconcile",
+      "export": "reconcile",
+      "auth": "user",
+      "response_mode": "http",
+      "path_params": {
+        "subdomain_id": "subdomain_id"
+      }
+    }
+  ],
+  "permissions": [
+    {
+      "id": "ext.storage.read",
+      "description": "Read owner settings, reservations and payment receipts."
+    },
+    {
+      "id": "ext.storage.write",
+      "description": "Save domain settings, orders and fulfillment state."
+    },
+    {
+      "id": "ext.storage.transaction",
+      "description": "Reserve names and credit settled orders atomically."
+    },
+    {
+      "id": "wallet.list",
+      "description": "Select an owned receiving wallet."
+    },
+    {
+      "id": "utils.basic",
+      "description": "Verify the payment hash and exact invoice amount."
+    },
+    {
+      "id": "wallet.create_invoice_public",
+      "description": "Invoice the stored wallet for a reserved name.",
+      "policies": [
+        {
+          "table": "orders",
+          "wallet_field": "wallet"
+        }
+      ]
+    },
+    {
+      "id": "wallet.invoice_status",
+      "description": "Verify incoming settlement against the saved order."
+    },
+    {
+      "id": "http.request",
+      "description": "Verify zones and provision DNS. Optional webhooks need individual admin-approved HTTPS origins.",
+      "policies": [
+        {
+          "host": "https://api.cloudflare.com"
+        }
+      ]
+    },
+    {
+      "id": "scheduler.user",
+      "description": "Reconcile pending orders and interrupted DNS writes once a minute.",
+      "policies": [
+        {
+          "handler": "recover",
+          "cron_expression": "* * * * *",
+          "timezone": "UTC",
+          "max_jobs_per_user": 1
+        }
+      ]
+    }
+  ],
+  "warning": "Requires LNbits dev e3a66e8035a8708cae1614312dadfe57cd26d21e. The 1.7.1 release lacks storage transactions and invoice status."
+}
