@@ -2,7 +2,7 @@
 
 A Rust WASM migration of **[LNbits Subdomains by grmkris](https://github.com/lnbits/subdomains/tree/9ac3ac679cf0764b2d0748badd9fc101d62c6c8d)**. Publish a storefront for each Cloudflare zone, charge sats per day and create the selected record after a verified Lightning payment.
 
-**Requires [LNbits dev e3a66e8035a8708cae1614312dadfe57cd26d21e](https://github.com/lnbits/lnbits/commit/e3a66e8035a8708cae1614312dadfe57cd26d21e).** The checkout identifies itself as 1.7.1, but the released 1.7.1 lacks storage transactions and invoice status. Use the exact dev revision for fresh installations. Existing Python data is separate.
+**Requires LNbits 1.8.0-rc1 or later.** Verified against [LNbits core b8e160f74de0118bc2e0e25f7b905000c059d0a8](https://github.com/lnbits/lnbits/commit/b8e160f74de0118bc2e0e25f7b905000c059d0a8). This extension uses core support for transactional subdomain claims and invoice status checks. Existing Python data is separate.
 
 ![Domain management in light mode](docs/merchant.png)
 
@@ -10,7 +10,7 @@ A Rust WASM migration of **[LNbits Subdomains by grmkris](https://github.com/lnb
 
 ## Install and configure
 
-1. Download `dnsshop-0.1.0.zip` and `SHA256SUMS` from the release. Check the ZIP with `shasum -a 256 -c SHA256SUMS`. Use the release ZIP with your development instance's WASM extension manager. The GitHub source archive includes development files and cannot be installed.
+1. Download `dnsshop-0.1.1.zip` and `SHA256SUMS` from the release. Check the ZIP with `shasum -a 256 -c SHA256SUMS`. Use the release ZIP with your development instance's WASM extension manager. The GitHub source archive includes development files and cannot be installed.
 2. Approve the permissions below, activate DNS Shop and enable it for your account. For each optional callback, add just its public HTTPS origin under **Manage → Extension Permissions → Connect to external websites**.
 3. Set up an active Cloudflare zone. Limit the API token to that zone and give it access to [zone details](https://developers.cloudflare.com/api/zones/methods/get/), [record lookup](https://developers.cloudflare.com/api/dns/records/methods/list/) and [record creation](https://developers.cloudflare.com/api/dns/records/methods/create/). Use a dedicated domain for untrusted customers.
 4. Open **New Domain**, select a Lightning wallet and record types, and enter the zone name, API token, zone ID, description and daily price in whole sats. The credentials are write-only. Leave them blank on edits to retain them. Type `-` in the webhook field to remove it. Only the webhook origin appears in lists and CSV.
@@ -73,6 +73,6 @@ make test-integration PYTHON="$LNBITS_CORE_PATH/.venv/bin/python"
 
 ## Release
 
-Review the comparison screenshots and verify the main workflow before tagging that commit `v0.1.0`. The tag workflow verifies the exact ZIP and uploads it with `SHA256SUMS` and the release notes. The write-enabled job publishes that verified artifact. Fetch both public assets again and check the digest before considering registration. Wait for a compatible numbered core release before adding a registry entry.
+Review the comparison screenshots and verify the main workflow before tagging that commit `v0.1.1`. The tag workflow verifies the exact ZIP and uploads it with `SHA256SUMS` and the release notes. The write-enabled job publishes that verified artifact. Fetch both public assets again and check the digest before considering registration. Wait for a compatible numbered core release before adding a registry entry.
 
 The original MIT license and contributor credit are preserved. Bridge, WIT, build and test patterns are adapted from [Sat Pool](https://github.com/lnbits/satpool) and [Hash Lottery](https://github.com/lnbits/hashlottery). See `THIRD_PARTY_LICENSE`.
