@@ -3,8 +3,8 @@
   "name": "DNS Shop",
   "short_description": "Sell subdomains for sats and provision paid records on Cloudflare.",
   "tile": "/ext-assets/dnsshop/assets/icon.png",
-  "version": "0.1.0",
-  "min_lnbits_version": "1.7.1",
+  "version": "0.1.1",
+  "min_lnbits_version": "1.8.0-rc1",
   "extension_type": "wasm",
   "contributors": [
     {
@@ -273,5 +273,5 @@
       ]
     }
   ],
-  "warning": "Requires LNbits dev e3a66e8035a8708cae1614312dadfe57cd26d21e. The 1.7.1 release lacks storage transactions and invoice status."
+  "warning": "Requires LNbits 1.8.0-rc1 or later. The 1.7.1 release lacks storage transactions and invoice status."
 }
